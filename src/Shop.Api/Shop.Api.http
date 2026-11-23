@@ -1,0 +1,55 @@
+@host = http://localhost:5080
+
+### 1) Müşteri kaydı
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test Müşteri",
+  "email": "musteri@test.com",
+  "password": "Musteri12345"
+}
+
+### 2) Admin girişi → dönen accessToken'ı aşağıdaki isteklerde kullanıyoruz
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@shop.local",
+  "password": "Admin12345!"
+}
+
+### 3) Ben kimim? (admin token'ı ile)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 4) Admin alanı (admin token'ı ile → 200)
+GET {{host}}/api/admin/ping
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 5) Müşteri girişi
+# @name customerLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "musteri@test.com",
+  "password": "Musteri12345"
+}
+
+### 6) Admin alanı (müşteri token'ı ile → 403 Forbidden)
+GET {{host}}/api/admin/ping
+Authorization: Bearer {{customerLogin.response.body.$.accessToken}}
+
+### 7) Admin alanı (token'sız → 401 Unauthorized)
+GET {{host}}/api/admin/ping
+
+### 8) Yanlış şifre (5 kez çalıştır → 6.'da 429 kilit)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "musteri@test.com",
+  "password": "YanlisSifre1"
+}

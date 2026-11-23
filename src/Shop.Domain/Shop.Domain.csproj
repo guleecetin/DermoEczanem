@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain hiçbir pakete bağımlı değil. Clean Architecture'ın kalbi bu. -->
+</Project>

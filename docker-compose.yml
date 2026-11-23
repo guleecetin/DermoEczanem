@@ -1,0 +1,21 @@
+# Geliştirme ortamı: sadece PostgreSQL.
+# Çalıştır: docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: shop-db
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop_dev_only   # Production'da bu şifre ASLA kullanılmayacak
+    ports:
+      - "127.0.0.1:5432:5432"            # Sadece kendi bilgisayarından erişim, dışarıya kapalı
+    volumes:
+      - shop-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  shop-db-data:

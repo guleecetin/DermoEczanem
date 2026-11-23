@@ -1,0 +1,10 @@
+<Project>
+  <!-- Tüm projelere ortak ayarlar. Her .csproj'da tekrar yazmamak için burada. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Uyarıları hata say: null hatalarını derlemede yakalarız -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

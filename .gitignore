@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+appsettings.Production.json
+.env
+App_Data/
+node_modules/
+dist/
