@@ -30,6 +30,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         // ÖNCE base: Identity tablolarının ayarları burada yapılıyor. Unutulursa migration hata verir.
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // Id'leri biz üretiyoruz (BaseEntity: Guid.CreateVersion7()), veritabanı değil.
+        // EF'e bunu açıkça söylemezsek: var olan bir ürünün listesine yeni görsel eklediğimizde
+        // EF, Id'si zaten dolu olan görseli "veritabanında var olan kayıt" sanıp INSERT yerine UPDATE üretir.
+        // UPDATE 0 satır etkiler → DbUpdateConcurrencyException ("Kayıt başka biri tarafından değiştirildi").
+        // ValueGeneratedNever ile EF, değişiklik takibinde bulduğu yeni nesneyi doğru şekilde Added işaretler.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(BaseEntity).IsAssignableFrom(t.ClrType)))
+        {
+            modelBuilder.Entity(entityType.ClrType).Property(nameof(BaseEntity.Id)).ValueGeneratedNever();
+        }
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)

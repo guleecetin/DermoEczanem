@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { apiFetch } from "../../auth/api";
+import { ProductImagesManager } from "./ProductImagesManager";
 
 type Option = { id: string; name: string };
 type CategoryNode = { id: string; name: string; children: CategoryNode[] };
@@ -62,6 +63,7 @@ export function AdminProductFormPage() {
   // Düzenleme modundaysak ürünü çekip formu doldur
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
     apiFetch(`/api/admin/products/${id}`)
       .then((r) => r.json())
       .then((p) => {
@@ -119,13 +121,16 @@ export function AdminProductFormPage() {
     });
     setBusy(false);
 
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
       // Backend'in iş kuralı mesajları (ör. "Fiyat 0 olamaz") direkt buraya geliyor
-      const data = await res.json().catch(() => null);
       setError(data?.title ?? "Kaydedilemedi.");
       return;
     }
-    navigate("/admin/urunler");
+
+    // Yeni ürün: görsel eklenebilsin diye düzenleme sayfasına git (görsel yüklemek için ürün id'si lazım)
+    if (!isEdit) navigate(`/admin/urunler/${data.id}`, { replace: true });
+    else navigate("/admin/urunler");
   };
 
   const onDelete = async () => {
@@ -221,7 +226,7 @@ export function AdminProductFormPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <button disabled={busy} className="rounded-md bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white disabled:bg-slate-300">
-            {busy ? "Kaydediliyor..." : "Kaydet"}
+            {busy ? "Kaydediliyor..." : isEdit ? "Kaydet" : "Kaydet ve görsel ekle"}
           </button>
           <button type="button" onClick={() => navigate("/admin/urunler")} className="text-sm text-slate-600">
             Vazgeç
@@ -233,6 +238,9 @@ export function AdminProductFormPage() {
           )}
         </div>
       </form>
+
+      {/* Görseller sadece kayıtlı üründe: yükleme adresinde ürün id'si var */}
+      {isEdit && id && <ProductImagesManager productId={id} />}
     </div>
   );
 }

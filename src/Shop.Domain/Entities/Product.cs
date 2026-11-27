@@ -133,7 +133,31 @@ public class Product : BaseEntity
     public decimal PriceFor(CustomerType customerType) =>
         customerType == CustomerType.Dealer ? DealerPrice : RetailPrice;
 
-    public void AddImage(string url, int sortOrder) => _images.Add(new ProductImage(Id, url, sortOrder));
+    public const int MaxImages = 8;
+
+    /// <summary>Yeni görsel en sona eklenir. İlk görsel (en küçük SortOrder) vitrinde kapak olur.</summary>
+    public ProductImage AddImage(string url)
+    {
+        var active = _images.Where(i => !i.IsDeleted).ToList();
+        if (active.Count >= MaxImages)
+            throw new DomainException($"Bir ürüne en fazla {MaxImages} görsel eklenebilir.");
+
+        var image = new ProductImage(Id, url, active.Count == 0 ? 0 : active.Max(i => i.SortOrder) + 1);
+        _images.Add(image);
+        return image;
+    }
+
+    /// <summary>
+    /// Soft delete: satır silinmez, IsDeleted işaretlenir; global query filter sayesinde artık hiçbir sorguda görünmez.
+    /// Listeden Remove() etmiyoruz: o zaman EF "orphan" diye fiziksel DELETE üretmeye çalışırdı.
+    /// </summary>
+    public void RemoveImage(Guid imageId)
+    {
+        var image = _images.FirstOrDefault(i => i.Id == imageId && !i.IsDeleted)
+                    ?? throw new DomainException("Görsel bulunamadı.");
+        image.IsDeleted = true;
+    }
+
     public void Activate() => IsActive = true;
     public void Deactivate() => IsActive = false;
     public void SetTags(IEnumerable<string> tags) =>

@@ -156,7 +156,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.Brand", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -194,7 +193,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -236,7 +234,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.Dealer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -315,7 +312,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -408,7 +404,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.OrderItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Barcode")
@@ -453,7 +448,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Barcode")
@@ -555,7 +549,6 @@ namespace Shop.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Shop.Domain.Entities.ProductImage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")

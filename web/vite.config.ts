@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": "http://localhost:5080",
+      // Ürün görselleri backend'den sunuluyor (Program.cs → UseStaticFiles)
+      "/media": "http://localhost:5080",
     },
   },
 });

@@ -1,10 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Npgsql;
 using Shop.Api.Endpoints;
 using Shop.Application;
 using Shop.Application.Auth;
+using Shop.Application.Catalog;
 using Shop.Application.Common;
 using Shop.Domain.Common;
 using Shop.Infrastructure;
@@ -55,6 +57,28 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 
 app.UseHttpsRedirection();
+
+// ÜRÜN GÖRSELLERİ herkese açık sunuluyor: /media/product-images/abc.jpg
+// DİKKAT: FileProvider SADECE "product-images" klasörüne bakıyor, "uploads" köküne değil.
+// Kök verseydik /media/dealer-docs/... ile bayilerin vergi levhaları da herkese açılırdı.
+var productImagesRoot = Path.Combine(
+    app.Environment.ContentRootPath,
+    app.Configuration["Storage:Root"] ?? "App_Data/uploads",
+    ProductImageService.Folder);
+Directory.CreateDirectory(productImagesRoot);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(productImagesRoot),
+    RequestPath = "/media/product-images",
+    OnPrepareResponse = ctx =>
+    {
+        // Tarayıcı içeriği "tahmin edip" başka türden çalıştırmasın (ör. resmi HTML/script sanmasın)
+        ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        // Dosya adı rastgele ve bir daha değişmiyor → tarayıcı 1 yıl önbellekte tutabilir
+        ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    }
+});
 
 // SIRA ÖNEMLİ: Önce "sen kimsin" (Authentication), sonra "buna yetkin var mı" (Authorization).
 app.UseAuthentication();

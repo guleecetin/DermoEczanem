@@ -11,6 +11,9 @@ public interface IFileStorage
 
     /// <summary>Anahtara karşılık gelen dosyayı açar. Yoksa null.</summary>
     Task<Stream?> OpenReadAsync(string key, CancellationToken ct);
+
+    /// <summary>Dosyayı siler. Yoksa sessizce geçer (telafi/temizlik işlemlerinde kullanılıyor).</summary>
+    Task DeleteAsync(string key, CancellationToken ct);
 }
 
 /// <summary>Rol atama. UserManager (Identity) Infrastructure'da kaldığı için arada interface var.</summary>

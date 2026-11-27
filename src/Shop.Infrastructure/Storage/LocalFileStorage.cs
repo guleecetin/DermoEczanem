@@ -41,6 +41,13 @@ public sealed class LocalFileStorage(IOptions<StorageOptions> options, IHostEnvi
         return Task.FromResult(stream);
     }
 
+    public Task DeleteAsync(string key, CancellationToken ct)
+    {
+        var path = ResolveSafe(key); // Silmede de path traversal kontrolü: "../../" ile başka dosya silinemez
+        if (File.Exists(path)) File.Delete(path);
+        return Task.CompletedTask;
+    }
+
     /// <summary>
     /// PATH TRAVERSAL KORUMASI: Anahtar "../../appsettings.json" gibi bir şey olsa bile
     /// çözülen tam yol depo klasörünün DIŞINA çıkamaz. Çıkıyorsa reddet.

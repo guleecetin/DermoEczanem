@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Shop.Application.Auth;
 using Shop.Application.Catalog;
 
@@ -55,6 +56,27 @@ public static class ProductEndpoints
         admin.MapDelete("/{id:guid}", async (Guid id, ProductService products, CancellationToken ct) =>
         {
             await products.DeleteAsync(id, ct);
+            return Results.NoContent();
+        });
+
+        // ---- ADMIN: ürün görselleri ----
+        admin.MapGet("/{id:guid}/images", async (Guid id, ProductImageService images, CancellationToken ct) =>
+            Results.Ok(await images.ListAsync(id, ct)));
+
+        // multipart/form-data, alan adı "file" (bayi belgesiyle aynı kalıp)
+        admin.MapPost("/{id:guid}/images", async (Guid id, IFormFile file, ProductImageService images, CancellationToken ct) =>
+            {
+                await using var stream = file.OpenReadStream();
+                var image = await images.AddAsync(id, stream, file.Length, file.FileName, ct);
+                return Results.Created(image.Url, image);
+            })
+            // Kimlik cookie'den değil Bearer token'dan geliyor → CSRF riski yok (DealerEndpoints'teki açıklama)
+            .DisableAntiforgery()
+            .WithMetadata(new RequestSizeLimitAttribute(6 * 1024 * 1024));
+
+        admin.MapDelete("/{id:guid}/images/{imageId:guid}", async (Guid id, Guid imageId, ProductImageService images, CancellationToken ct) =>
+        {
+            await images.RemoveAsync(id, imageId, ct);
             return Results.NoContent();
         });
 

@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<BrandService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<ProductService>();
+        services.AddScoped<ProductImageService>();
         services.AddScoped<PriceViewResolver>();
         services.AddScoped<DealerService>();
         services.AddScoped<OrderService>();
