@@ -181,6 +181,35 @@ public sealed class OrderService(IAppDbContext db)
     }
 
     // =====================================================================
+    //  ARKA PLAN İŞİ: ödeme süresi dolan siparişler (ExpireUnpaidOrdersJob çağırır)
+    // =====================================================================
+
+    /// <summary>Süresi dolmuş, hâlâ ödeme bekleyen siparişlerin numaraları. En eskiden başlayarak, en fazla max adet.</summary>
+    public Task<List<string>> FindExpiredUnpaidAsync(DateTime cutoff, int max, CancellationToken ct) =>
+        db.Orders.AsNoTracking()
+            .Where(o => o.Status == OrderStatus.PendingPayment && o.CreatedAt < cutoff) // (Status, CreatedAt) index'ini kullanır
+            .OrderBy(o => o.CreatedAt)
+            .Select(o => o.OrderNumber)
+            .Take(max)
+            .ToListAsync(ct);
+
+    /// <summary>
+    /// Tek bir siparişi süresi dolduğu için iptal eder ve stoğu iade eder.
+    /// Listeyi aldığımız an ile bu satır arasında admin "ödendi" işaretlemiş olabilir:
+    /// bu yüzden siparişi TEKRAR okuyup durumunu yeniden kontrol ediyoruz.
+    /// Tam aynı milisaniyede değiştiyse xmin (RowVersion) yakalar → DbUpdateConcurrencyException.
+    /// </summary>
+    public async Task<bool> ExpireAsync(string orderNumber, DateTime cutoff, CancellationToken ct)
+    {
+        var order = await db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.OrderNumber == orderNumber, ct);
+        if (order is null || order.Status != OrderStatus.PendingPayment || order.CreatedAt >= cutoff)
+            return false;
+
+        await CancelAndRestoreStockAsync(order, ct);
+        return true;
+    }
+
+    // =====================================================================
     //  Yardımcılar
     // =====================================================================
     private IQueryable<Order> OrdersWithItems() => db.Orders.AsNoTracking().Include(o => o.Items);

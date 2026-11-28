@@ -91,10 +91,18 @@ public class Order : BaseEntity
 
     public void MarkDelivered() => Transition(OrderStatus.Shipped, OrderStatus.Delivered);
 
+    /// <summary>
+    /// BEYAZ LİSTE: Sadece bu üç durumda iptal edilebilir.
+    /// Eskiden "Shipped veya Delivered ise yasak" diyorduk (kara liste) ve Cancelled'ı unutmuştuk:
+    /// iptal edilmiş siparişe tekrar tekrar iptal isteği gelince her seferinde stok iade ediliyordu.
+    /// Beyaz listede ileride yeni bir durum eklenirse o durum OTOMATİK olarak yasak olur.
+    /// </summary>
     public void Cancel()
     {
         if (Status is OrderStatus.Shipped or OrderStatus.Delivered)
             throw new DomainException("Kargoya verilmiş sipariş iptal edilemez, iade süreci başlatılmalı.");
+        if (Status is not (OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.Preparing))
+            throw new DomainException("Bu sipariş zaten iptal edilmiş veya iade edilmiş.");
         Status = OrderStatus.Cancelled;
     }
 

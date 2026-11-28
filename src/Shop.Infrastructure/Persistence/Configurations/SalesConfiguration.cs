@@ -35,6 +35,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.Property(x => x.OrderNumber).HasMaxLength(30).IsRequired();
         b.HasIndex(x => x.OrderNumber).IsUnique();
         b.HasIndex(x => x.UserId); // "Siparişlerim" sayfası bu kolona göre sorgular
+        // Arka plan işi her dakika "ödeme bekleyen VE 30 dk'dan eski" siparişleri arıyor.
+        // Index olmasa her seferinde bütün orders tablosu taranırdı (full table scan).
+        b.HasIndex(x => new { x.Status, x.CreatedAt });
 
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.CustomerType).HasConversion<string>().HasMaxLength(10);

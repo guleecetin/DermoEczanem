@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Npgsql;
+using Shop.Api.BackgroundJobs;
 using Shop.Api.Endpoints;
 using Shop.Application;
 using Shop.Application.Auth;
@@ -18,6 +19,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddProblemDetails();
+
+// Saat: DateTime.UtcNow yerine TimeProvider. Testte zamanı "30 dk ileri sar" diyebilmek için.
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Arka plan işi: ödeme süresi dolan siparişleri iptal et, stoğu iade et
+builder.Services.Configure<OrderExpirationOptions>(builder.Configuration.GetSection(OrderExpirationOptions.Section));
+builder.Services.AddHostedService<ExpireUnpaidOrdersJob>();
 
 // Enum'lar JSON'da sayı (2) yerine yazı ("Dermocosmetic") olarak gitsin/gelsin. Frontend için okunur.
 builder.Services.ConfigureHttpJsonOptions(o =>
